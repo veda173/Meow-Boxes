@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Miyav Kutuları</title>
+<meta name="description" content="Miyav Kutuları: kedileri renklerine göre kutulara sırala. Seviyeli, sevimli bir bulmaca oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff4ff;--dim:#c9b4e6;--pink:#ff7aa8;--gold:#ffd166;--w:64px;--h:50px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+html{overscroll-behavior:none}
+html,body{margin:0}
+body{font-family:Fredoka,ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:max(12px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));
+ background:radial-gradient(circle at 20% 15%,rgba(255,122,168,.28),transparent 45%),radial-gradient(circle at 85% 80%,rgba(120,100,255,.3),transparent 50%),linear-gradient(180deg,#2a1a52,#4b2370 60%,#6a2a7a)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/34px 34px}
+header{width:100%;max-width:520px;display:flex;align-items:center;gap:10px;margin-bottom:6px;position:relative}
+header svg{width:48px;flex:none}
+h1{font-size:1.5rem;margin:0;font-weight:700;line-height:1}
+.sub{font-size:.85rem;color:var(--dim)}
+.pill{margin-left:auto;text-align:right;font-weight:700;color:var(--gold);line-height:1.15}
+.pill small{display:block;color:var(--dim);font-weight:500}
+#stage{width:100%;max-width:520px;display:flex;flex-wrap:wrap;justify-content:center;gap:26px 10px;padding:30px 0 14px;position:relative}
+.box{width:var(--w);height:calc(var(--h)*4 + 20px);padding:6px 4px 8px;border-radius:10px 10px 16px 16px;background:linear-gradient(#4a2d1a,#2e1a0f);border:3px solid #d49a5e;
+ box-shadow:inset 0 10px 16px rgba(0,0,0,.5),0 6px 0 #8a5a30,0 14px 20px rgba(0,0,0,.4);display:flex;flex-direction:column-reverse;cursor:pointer;position:relative;transition:border-color .15s,transform .15s}
+.box:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.box.sel{border-color:var(--gold);transform:translateY(-3px)}
+.box.done{border-color:#8de3a0}
+.box.done::after{content:"♥";position:absolute;top:-24px;left:50%;transform:translateX(-50%);color:var(--pink);font-size:20px}
+.box.shake{animation:shake .3s}
+.cat{width:100%;height:var(--h);transition:transform .16s}
+.cat svg{width:100%;height:100%;display:block;overflow:visible}
+.cat.up{transform:translateY(-14px);animation:hop .5s ease-in-out infinite alternate}
+.cat.pop{animation:pop .3s ease-out}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes hop{to{transform:translateY(-19px)}}
+@keyframes pop{0%{transform:scale(.6) translateY(-24px)}65%{transform:scale(1.1)}100%{transform:none}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+button{font:inherit;font-weight:500;color:var(--ink);background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);border-radius:14px;padding:9px 14px;min-height:44px;cursor:pointer;backdrop-filter:blur(4px)}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.4}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--pink);border-color:var(--pink);color:#3a0a22;font-weight:700}
+#win{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(30,10,55,.86);text-align:center;z-index:5;overflow:hidden}
+#win.on{display:flex}
+#win .hero{width:150px;animation:pop .5s ease-out}
+#win h2{margin:0;font-size:1.8rem}
+#win p{margin:0 0 8px;color:var(--dim)}
+.fall{position:absolute;top:-40px;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cat.up,.cat.pop,.eyes,#win .hero,.box.shake{animation:none}.fall{display:none}}
+
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;z-index:6;overflow:auto;
+ background:radial-gradient(circle at 20% 15%,rgba(255,122,168,.35),transparent 45%),radial-gradient(circle at 85% 80%,rgba(120,100,255,.35),transparent 50%),linear-gradient(180deg,#2a1a52,#4b2370 60%,#6a2a7a)}
+.ov.on{display:flex}
+.mh{display:flex;align-items:flex-end;justify-content:center;animation:float 3s ease-in-out infinite}
+.mh svg{width:100px;margin:0 -8px}.mh svg:nth-child(2){width:130px;z-index:1}
+#menu h1{font-size:2.5rem}
+#menu p{margin:0;color:var(--dim)}
+.mb{display:flex;flex-direction:column;gap:10px;width:min(290px,100%);margin-top:12px}
+.mb button{font-size:1.1rem;padding:12px}
+#how .card{width:min(420px,100%);background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);border-radius:22px;padding:18px 18px 16px}
+#how h2{margin:0 0 6px;font-size:1.45rem}
+#how p{margin:0;color:#eadfff;line-height:1.4}
+.demo{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:30px 0 12px;--w:52px;--h:34px;min-height:calc(var(--h)*4 + 40px)}
+.demo.btns{min-height:0;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.demo .box{flex:none}
+.arrow{font-size:1.6rem;align-self:center;color:var(--gold)}
+.dots{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3)}
+.dots i.on{background:var(--gold)}
+.nav{display:flex;gap:8px;justify-content:space-between}
+.nav .main{flex:1}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.mh{animation:none}}
+
+#intro{background:rgba(30,10,55,.88);z-index:7}
+.c2{width:min(340px,100%);background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:24px;padding:22px 20px;backdrop-filter:blur(6px)}
+.c2 .lb{font-size:1.1rem;color:var(--dim)}
+.c2 .tn{font-size:2rem;font-weight:700;margin:4px 0 12px;line-height:1.1}
+.meter{display:flex;gap:4px;justify-content:center;margin-bottom:12px}
+.meter i{width:20px;height:10px;border-radius:5px;background:rgba(255,255,255,.2)}
+.c2 p{margin:0 0 4px;color:#eadfff}
+.c2 .inf{font-size:.9rem;color:var(--dim);margin-bottom:16px}
+.c2 button{width:100%;font-size:1.1rem;padding:12px}
+.pill .tb{font-weight:700}
+</style>
+<meta name="theme-color" content="#2a1a52">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Miyav">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<header>
+  <div id="logo"></div>
+  <div><h1 id="ttl"></h1><div class="sub" id="sub"></div></div>
+  <div class="pill"><span id="lv"></span><small class="tb" id="tr"></small><small id="mv"></small></div>
+</header>
+<div id="stage"></div>
+<div class="bar">
+  <button id="bMenu"></button><button id="bUndo"></button><button id="bReset"></button><button id="bAdd"></button><button id="bSkip"></button>
+  <button id="bSnd" aria-label="Ses">🔊</button><button id="bLang">EN</button>
+</div>
+<div id="win"><div class="hero" id="hero"></div><h2 id="wT"></h2><p id="wM"></p><button class="main" id="bNext"></button></div>
+
+<div class="ov" id="intro"><div class="c2"><div class="lb" id="iL"></div><div class="tn" id="iT"></div><div class="meter" id="iM"></div><p id="iB"></p><div class="inf" id="iI"></div><button class="main" id="bGo"></button></div></div>
+<div class="ov on" id="menu">
+  <div class="mh" id="mHero"></div><h1 id="mT"></h1><p id="mS"></p>
+  <div class="mb"><button class="main" id="bPlay"></button><button id="bHow"></button><button id="bNew"></button></div>
+  <div class="bar"><button id="bSnd2"></button><button id="bLang2"></button></div>
+</div>
+<div class="ov" id="how"><div class="card">
+  <h2 id="hH"></h2><p id="hP"></p><div class="demo" id="hD"></div><div class="dots" id="hDots"></div>
+  <div class="nav"><button id="hPrev"></button><button class="main" id="hNext"></button></div>
+</div></div>
+
+<script>
+const TXT={
+ tr:{t:"Miyav Kutuları",sub:"Aynı renk kediler aynı kutuya!",lv:"Bölüm",mv:"Hamle",undo:"↶ Geri al",reset:"Yeniden",add:"+ Kutu",skip:"Atla",win:"Hepsi mutlu!",wm:"hamlede tamamladın",next:"Sonraki seviye"},
+ en:{t:"Meow Boxes",sub:"Same color cats, same box!",lv:"Level",mv:"Moves",undo:"↶ Undo",reset:"Restart",add:"+ Box",skip:"Skip",win:"Everyone is happy!",wm:"moves to finish",next:"Next level"}
+};
+const PAL=[
+ {f:"#ff9f43",d:"#d9701a",e:"#7bd88f"},{f:"#a9b4c0",d:"#6d7885",e:"#ffd23f"},{f:"#4b4b68",d:"#2a2a40",e:"#ffd23f"},{f:"#f6f1ff",d:"#bdb3d9",e:"#5ec8ff"},
+ {f:"#b97a4a",d:"#8a5530",e:"#7bd88f"},{f:"#ffd86b",d:"#e0a92a",e:"#4fb0ff"},{f:"#7f9fd6",d:"#566fa8",e:"#ffd23f"},{f:"#f29fc0",d:"#c9648f",e:"#6a4cff"},
+ {f:"#b79cff",d:"#8567d9",e:"#ffd23f"},{f:"#7fe0c3",d:"#3fae92",e:"#ff7aa8"},{f:"#e0584a",d:"#a8352b",e:"#ffd86b"}
+];
+const CAP=4;
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("mk_lang")||((navigator.language||"").startsWith("tr")?"tr":"en");
+let sound=store.get("mk_snd")!=="0";
+let level=parseInt(store.get("mk_level"))||1;
+let G;
+
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function cat(i,delay){
+  const p=PAL[i];
+  return `<svg viewBox="0 0 100 90" aria-hidden="true">
+  <path d="M12 44 L18 6 L44 24 Z" fill="${p.f}" stroke="${p.d}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M88 44 L82 6 L56 24 Z" fill="${p.f}" stroke="${p.d}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M21 34 L24 16 L37 26 Z" fill="#ffb3c8"/><path d="M79 34 L76 16 L63 26 Z" fill="#ffb3c8"/>
+  <ellipse cx="50" cy="55" rx="42" ry="32" fill="${p.f}" stroke="${p.d}" stroke-width="3"/>
+  <path d="M50 24v9M40 26l2 8M60 26l-2 8" stroke="${p.d}" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="50" cy="68" rx="17" ry="11" fill="#fff" opacity=".8"/>
+  <g class="eyes" style="animation-delay:${delay}s">
+   <ellipse cx="33" cy="52" rx="8" ry="9" fill="${p.e}"/><ellipse cx="67" cy="52" rx="8" ry="9" fill="${p.e}"/>
+   <ellipse cx="33" cy="53" rx="3" ry="7" fill="#1b1030"/><ellipse cx="67" cy="53" rx="3" ry="7" fill="#1b1030"/>
+   <circle cx="36" cy="48" r="2.4" fill="#fff"/><circle cx="70" cy="48" r="2.4" fill="#fff"/>
+  </g>
+  <path d="M45 63h10l-5 6z" fill="#ff7a9a"/>
+  <path d="M50 69q-5 7-11 2M50 69q5 7 11 2" stroke="#6a3a52" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="19" cy="64" r="5" fill="#ff8fb0" opacity=".45"/><circle cx="81" cy="64" r="5" fill="#ff8fb0" opacity=".45"/>
+  <path d="M6 60l-9-2M6 66l-9 3M94 60l9-2M94 66l9 3" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  </svg>`;
+}
+
+/* ---- sound ---- */
+let ac;
+function meow(base=620,d=.34,v=.1,t0=0){
+  if(!sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const t=ac.currentTime+t0,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+    o.type="sawtooth";
+    o.frequency.setValueAtTime(base*.8,t);o.frequency.linearRampToValueAtTime(base*1.25,t+d*.35);o.frequency.exponentialRampToValueAtTime(base*.7,t+d);
+    f.type="bandpass";f.Q.value=3;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1800,t+d*.4);f.frequency.linearRampToValueAtTime(900,t+d);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(f);f.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05);
+  }catch(e){}
+}
+
+/* ---- logic ---- */
+const TIERS=[null,{c:3,e:3,k:1},{c:4,e:2,k:1},{c:5,e:2,k:1},{c:6,e:2,k:1},{c:7,e:2,k:1},{c:8,e:2,k:2},{c:9,e:2,k:3},{c:10,e:2,k:4},{c:11,e:2,k:6},{c:11,e:2,k:12}];
+function tierOf(n){
+  if(n<=2)return 1;
+  if(n===3)return 2;
+  const R=rng(n*7919+101),pick=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const t=[pick(1,3),pick(3,5),pick(2,4),pick(4,6),pick(7,8),pick(1,3),pick(5,6),pick(7,9),pick(2,4),R()<.65?10:9][(n-1)%10];
+  return Math.min(t,n<=10?8:10);
+}
+function solvable(b0,limit){
+  let nodes=0;const seen=new Set();
+  const key=b=>b.map(x=>x.map(y=>String.fromCharCode(65+y)).join("")).sort().join("|");
+  const fin=b=>b.every(x=>!x.length||(x.length===CAP&&x.every(y=>y===x[0])));
+  function dfs(b){
+    if(fin(b))return true;
+    if(++nodes>limit)return false;
+    const k=key(b);if(seen.has(k))return false;seen.add(k);
+    const mv=[];
+    for(let i=0;i<b.length;i++){
+      const a=b[i];if(!a.length)continue;
+      const c=a[a.length-1];let r=0;while(r<a.length&&a[a.length-1-r]===c)r++;
+      const uni=r===a.length;
+      for(let j=0;j<b.length;j++){
+        if(i===j)continue;const d=b[j];if(d.length>=CAP)continue;
+        if(d.length){if(d[d.length-1]!==c)continue}else if(uni)continue;
+        const kk=Math.min(r,CAP-d.length);
+        let sc=d.length?2:0;if(d.length&&d.length+kk===CAP)sc=3;if(kk===a.length)sc+=1;
+        mv.push([sc,i,j,kk]);
+      }
+    }
+    mv.sort((x,y)=>y[0]-x[0]);
+    for(const[,i,j,kk]of mv){
+      const nb=b.map(x=>x.slice());
+      for(let t=0;t<kk;t++)nb[j].push(nb[i].pop());
+      if(dfs(nb))return true;
+      if(nodes>limit)return false;
+    }
+    return false;
+  }
+  return dfs(b0.map(x=>x.slice()))?nodes+1:0;
+}
+function gen(n){
+  const tier=tierOf(n),P=TIERS[tier],R=rng(n*104729+7);
+  let best=null,bestN=-1,found=0,tries=0;
+  for(;tries<80&&found<P.k;tries++){
+    const all=[];for(let c=0;c<P.c;c++)for(let k=0;k<CAP;k++)all.push(c);
+    for(let i=all.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[all[i],all[j]]=[all[j],all[i]]}
+    const b=[];for(let i=0;i<P.c;i++)b.push(all.slice(i*CAP,i*CAP+CAP));
+    for(let e=0;e<P.e;e++)b.push([]);
+    if(b.some(x=>x.length&&x.every(y=>y===x[0])))continue;
+    const nd=solvable(b,30000);
+    if(nd){found++;if(nd>bestN){bestN=nd;best=b}}
+  }
+  const ok=!!best;let b=best;
+  if(!ok){b=[];const all=[];for(let c=0;c<P.c;c++)for(let k=0;k<CAP;k++)all.push(c);for(let i=0;i<P.c;i++)b.push(all.slice(i*CAP,i*CAP+CAP));for(let e=0;e<P.e+1;e++)b.push([])}
+  return{n,tier,boxes:b,sel:-1,hist:[],moves:0,extra:false,won:false,pop:null,colors:P.c,_tries:tries,_ok:ok,_nodes:bestN};
+}
+
+const run=a=>{let k=0;while(k<a.length&&a[a.length-1-k]===a[a.length-1])k++;return k};
+const isDone=b=>b.length===CAP&&b.every(x=>x===b[0]);
+const solved=()=>G.boxes.every(b=>!b.length||isDone(b));
+
+function tap(i){
+  if(G.won)return;
+  const a=G.boxes[G.sel],b=G.boxes[i];
+  if(G.sel<0){if(b.length){G.sel=i;meow(720,.16,.06)}}
+  else if(G.sel===i){G.sel=-1}
+  else if(b.length<CAP&&(!b.length||b[b.length-1]===a[a.length-1])){
+    G.hist.push({b:JSON.stringify(G.boxes),m:G.moves,x:G.extra});
+    const k=Math.min(run(a),CAP-b.length);
+    for(let j=0;j<k;j++)b.push(a.pop());
+    G.moves++;G.pop={i,k};G.sel=-1;
+    meow(480+Math.random()*160);
+    draw();
+    if(solved())win();
+    return;
+  }else if(b.length){G.sel=i;meow(720,.16,.06)}
+  else{G.sel=-1;shake(i)}
+  draw();
+}
+function shake(i){const el=$("stage").children[i];if(el){el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),300)}}
+function undo(){const h=G.hist.pop();if(!h)return;G.boxes=JSON.parse(h.b);G.moves=h.m;G.extra=h.x;G.sel=-1;G.pop=null;draw()}
+function addBox(){if(G.extra||G.won)return;G.extra=true;G.boxes.push([]);draw()}
+function reset(){G=gen(level);$("win").classList.remove("on");draw()}
+function go(n){level=Math.max(1,n);store.set("mk_level",level);reset()}
+function win(){
+  G.won=true;
+  [560,700,880].forEach((f,i)=>meow(f,.4,.11,i*.28));
+  const w=$("win");[...w.querySelectorAll(".fall")].forEach(x=>x.remove());
+  for(let i=0;i<26;i++){const s=document.createElement("span");s.className="fall";s.textContent=["🐟","🐾","⭐","💗"][i%4];s.style.left=Math.random()*100+"%";s.style.animationDuration=(2.5+Math.random()*2.5)+"s";s.style.animationDelay=Math.random()*1.5+"s";w.appendChild(s)}
+  $("hero").innerHTML=cat(level%PAL.length,0);
+  $("wM").textContent=G.moves+" "+TXT[lang].wm;
+  setTimeout(()=>w.classList.add("on"),500);
+}
+
+/* ---- render ---- */
+function draw(){
+  const t=TXT[lang];
+  document.documentElement.lang=lang;document.title=t.t;
+  $("ttl").textContent=t.t;$("sub").textContent=t.sub;$("lv").textContent=t.lv+" "+level;$("mv").textContent=t.mv+": "+G.moves;
+  $("bUndo").textContent=t.undo;$("bReset").textContent=t.reset;$("bAdd").textContent=t.add;$("bSkip").textContent=t.skip;
+  $("bAdd").disabled=G.extra;$("bUndo").disabled=!G.hist.length;
+  $("bSnd").textContent=sound?"🔊":"🔈";$("bLang").textContent=lang==="tr"?"EN":"TR";$("wT").textContent=t.win;$("bNext").textContent=t.next;
+  $("logo").innerHTML=cat(0,0);
+  const n=G.boxes.length,cols=n<=10?Math.min(5,n):6,avail=Math.min(innerWidth-28,520),rows=Math.ceil(n/cols);
+  const w=Math.max(46,Math.min(84,Math.floor((avail-10*(cols-1))/cols)));
+  const maxBox=(innerHeight-250-(rows-1)*26-50)/rows;
+  const hh=Math.max(24,Math.min((w-14)*.9,(maxBox-20)/CAP));
+  const st=$("stage");st.style.setProperty("--w",w+"px");st.style.setProperty("--h",hh+"px");
+  $("tr").textContent=T3[lang].em[G.tier-1]+" "+T3[lang].names[G.tier-1]+" "+G.tier+"/10";$("tr").style.color=tcol(G.tier);
+  let h="";
+  G.boxes.forEach((b,i)=>{
+    const rk=i===G.sel?run(b):0;
+    let c="";
+    b.forEach((x,j)=>{
+      let cl="cat";
+      if(rk&&j>=b.length-rk)cl+=" up";
+      if(G.pop&&G.pop.i===i&&j>=b.length-G.pop.k)cl+=" pop";
+      c+=`<div class="${cl}">${cat(x,(x*.7+j*.4)%4)}</div>`;
+    });
+    h+=`<div class="box${i===G.sel?" sel":""}${isDone(b)?" done":""}" data-i="${i}" tabindex="0" role="button">${c}</div>`;
+  });
+  st.innerHTML=h;
+  G.pop=null;
+  drawMenu();
+  if($("how").classList.contains("on"))renderHow();
+}
+
+$("stage").addEventListener("click",e=>{const b=e.target.closest(".box");if(b)tap(+b.dataset.i)});
+$("stage").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const b=e.target.closest(".box");if(b){e.preventDefault();tap(+b.dataset.i)}});
+$("bUndo").onclick=undo;$("bReset").onclick=reset;$("bAdd").onclick=addBox;
+$("bSkip").onclick=()=>{go(level+1);showIntro()};$("bNext").onclick=()=>{go(level+1);showIntro()};
+$("bSnd").onclick=()=>{sound=!sound;store.set("mk_snd",sound?"1":"0");draw()};
+$("bLang").onclick=()=>{lang=lang==="tr"?"en":"tr";store.set("mk_lang",lang);draw()};
+addEventListener("resize",()=>{if(G)draw()});
+/* ---- difficulty tiers & level intro ---- */
+const T3={
+ tr:{names:["Çok kolay","Kolay","Rahat","Normal","Orta","Zor","Çok zor","Acımasız","Çok çok zor","Süper zor"],
+  em:["🍃","🌼","😺","🐾","🧶","😼","🔥","🌶️","👹","💀"],
+  blurb:["Isınma turu, keyfini çıkar.","Rahat bir bölüm.","Biraz düşünmen yeter.","Dengeli bir bölüm.","Kafa yormaya başlıyoruz.","Dikkatli hamle yap!","Zor bir bölüm geliyor!","Çok zor! Hamlelerini planla.","Çok çok zor! Geri al düğmesi dostun.","SÜPER ZOR! Cesaretin varsa oyna."],
+  info:P=>`${P.c} renk, ${P.c+P.e} kutu, ${P.e} boş kutu`,play:"Oyna"},
+ en:{names:["Very easy","Easy","Relaxed","Normal","Medium","Hard","Very hard","Brutal","Nightmare","Super hard"],
+  em:["🍃","🌼","😺","🐾","🧶","😼","🔥","🌶️","👹","💀"],
+  blurb:["A warm-up, enjoy it.","A relaxed level.","A little thinking will do.","A balanced level.","Time to think a bit.","Move carefully!","A tough level is coming!","Brutal! Plan your moves.","Nightmare! Undo is your friend.","SUPER HARD! Play if you dare."],
+  info:P=>`${P.c} colors, ${P.c+P.e} boxes, ${P.e} empty`,play:"Play"}
+};
+const tcol=t=>`hsl(${130-(t-1)*14} 80% 60%)`;
+function showIntro(){
+  const t=G.tier,L=T3[lang],P=TIERS[t];
+  $("iL").textContent=TXT[lang].lv+" "+level;
+  $("iT").textContent=L.em[t-1]+" "+L.names[t-1];$("iT").style.color=tcol(t);
+  $("iM").innerHTML=Array.from({length:10},(_,i)=>`<i${i<t?` style="background:${tcol(i+1)}"`:""}></i>`).join("");
+  $("iB").textContent=L.blurb[t-1];$("iI").textContent=L.info(P);$("bGo").textContent=L.play;
+  $("intro").classList.add("on");
+}
+$("bGo").onclick=()=>$("intro").classList.remove("on");
+
+/* ---- menu & tutorial ---- */
+const T2={
+ tr:{play:"▶ Başlat",cont:"▶ Devam et",how:"❓ Nasıl oynanır",fresh:"Baştan başla",sure:"Emin misin? Tekrar dokun",menu:"☰ Menü",prev:"Geri",nxt:"İleri",go:"Oyuna başla",close:"✕ Kapat",
+  steps:[
+   {h:"Amaç",p:"Aynı renkteki kedileri aynı kutuda topla. Her kutuya 4 kedi sığar. Dolan kutu ♥ ile kapanır."},
+   {h:"Bir kedi seç",p:"Bir kutuya dokun. En üstteki kedi zıplar, yani seçildi."},
+   {h:"Kutuya bırak",p:"Boş bir kutuya ya da üstünde aynı renk olan bir kutuya dokun. Üstte arka arkaya aynı renk varsa hepsi birlikte taşınır."},
+   {h:"Sıkışırsan",p:"Geri al ile son hamleyi geri al. + Kutu ile her bölümde bir kez boş kutu ekle. Yeniden ile bölümü baştan başlat. Her bölümün başında zorluk düzeyini görürsün."}]},
+ en:{play:"▶ Play",cont:"▶ Continue",how:"❓ How to play",fresh:"Start over",sure:"Sure? Tap again",menu:"☰ Menu",prev:"Back",nxt:"Next",go:"Start playing",close:"✕ Close",
+  steps:[
+   {h:"Goal",p:"Gather cats of the same color in the same box. Each box holds 4 cats. A full box closes with a ♥. Levels come in 10 difficulty tiers."},
+   {h:"Pick a cat",p:"Tap a box. The top cat hops, which means it is selected."},
+   {h:"Drop it in a box",p:"Tap an empty box, or a box whose top cat has the same color. If several same-colored cats are stacked on top, they all move together."},
+   {h:"Stuck?",p:"Undo takes back your last move. + Box adds one empty box per level. Restart replays the level from the beginning."}]}
+};
+function mini(a,up,done){up=up||0;return `<div class="box${done?" done":""}">${a.map((x,j)=>`<div class="cat${j>=a.length-up?" up":""}">${cat(x,j)}</div>`).join("")}</div>`}
+const AR='<div class="arrow">➜</div>';
+function demo(i){
+  if(i===0)return mini([0,1,2,1])+AR+mini([0,0,0,0],0,1)+mini([1,1,1,1],0,1);
+  if(i===1)return mini([1,0,2],1)+mini([]);
+  if(i===2)return mini([1,0,0],2)+mini([0,0])+AR+mini([1])+mini([0,0,0,0],0,1);
+  const t=TXT[lang];
+  return `<button tabindex="-1">${t.undo}</button><button tabindex="-1">${t.add}</button><button tabindex="-1">${t.reset}</button>`;
+}
+let hs=0,armed=false;
+function renderHow(){
+  const t=T2[lang],s=t.steps[hs],last=hs===t.steps.length-1;
+  $("hH").textContent=s.h;$("hP").textContent=s.p;
+  const d=$("hD");d.className="demo"+(hs===3?" btns":"");d.innerHTML=demo(hs);
+  $("hDots").innerHTML=t.steps.map((_,i)=>`<i class="${i===hs?"on":""}"></i>`).join("");
+  $("hPrev").textContent=hs?t.prev:t.close;$("hNext").textContent=last?t.go:t.nxt;
+}
+function drawMenu(){
+  const t=T2[lang],T=TXT[lang];
+  $("mT").textContent=T.t;$("mS").textContent=T.sub;
+  $("bPlay").textContent=(level>1||G.moves>0)?t.cont+" · "+T.lv+" "+level:t.play;
+  $("bHow").textContent=t.how;$("bNew").textContent=armed?t.sure:t.fresh;$("bNew").style.display=level>1?"":"none";
+  $("bSnd2").textContent=sound?"🔊":"🔈";$("bLang2").textContent=lang==="tr"?"EN":"TR";
+  $("mHero").innerHTML=cat(2,0)+cat(0,1)+cat(3,2);$("bMenu").textContent=t.menu;
+}
+function showMenu(){armed=false;drawMenu();$("how").classList.remove("on");$("menu").classList.add("on")}
+function startGame(){$("how").classList.remove("on");$("menu").classList.remove("on");if(!G.moves)showIntro()}
+function openHow(){hs=0;$("menu").classList.remove("on");$("how").classList.add("on");renderHow()}
+$("bPlay").onclick=()=>{store.get("mk_seen")?startGame():openHow()};
+$("bHow").onclick=openHow;
+$("bNew").onclick=()=>{if(armed){armed=false;go(1);startGame()}else{armed=true;drawMenu()}};
+$("bMenu").onclick=showMenu;
+$("bSnd2").onclick=()=>$("bSnd").onclick();$("bLang2").onclick=()=>$("bLang").onclick();
+$("hPrev").onclick=()=>{if(hs>0){hs--;renderHow()}else showMenu()};
+$("hNext").onclick=()=>{if(hs<T2[lang].steps.length-1){hs++;renderHow()}else{store.set("mk_seen","1");startGame()}};
+reset();
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+if("serviceWorker"in navigator&&location.protocol.startsWith("http")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
